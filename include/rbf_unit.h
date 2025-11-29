@@ -8,6 +8,8 @@
 #include <memory>
 
 // Represents a single RBF unit (a node in the graph)
+// Bernd Fritzke algorithm: fast learning with RBF networks
+
 struct RBFNode {
     std::vector<double> center; // Position in the input space
     double accumulated_error = 0.0;
@@ -18,7 +20,8 @@ struct RBFNode {
     std::map<RBFNode*, int> neighbors;
 
     // Constructor to initialize the center vector
-    RBFNode(const std::vector<double>& input) : center(input) {}
+    explicit RBFNode(const std::vector<double>& input) : center(input) {}
+
 };
 
 // Main class for the Growing Neural Gas network

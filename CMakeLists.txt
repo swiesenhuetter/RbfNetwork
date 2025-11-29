@@ -3,14 +3,29 @@ project(RbfNetwork)
 
 set(CMAKE_CXX_STANDARD 20)
 
-add_executable(RbfNetwork main.cpp
-        include/rbf_unit.h)
+# --- Build Catch2 Library ---
+# This command tells CMake to enter the 'lib/catch' directory and
+# execute the CMakeLists.txt file there. This will create the 'catch2' library target.
+add_subdirectory(lib/catch)
+
+
+# --- Main Executable ---
+add_executable(RbfNetwork main.cpp)
 target_include_directories(RbfNetwork PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-# Tests
+
+# --- Tests ---
 enable_testing()
 
+# Create the 'tests' executable
 add_executable(tests tests/test.cpp)
-target_include_directories(tests PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/lib)
 
+# 1. Add the 'include' directory for your own project's headers.
+target_include_directories(tests PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+# 2. Link the 'tests' executable against the 'catch2' library.
+#    This automatically handles include paths for Catch2 as well.
+target_link_libraries(tests PRIVATE catch2)
+
+# Register the test with CTest
 add_test(NAME rbf_unit_test COMMAND tests)
