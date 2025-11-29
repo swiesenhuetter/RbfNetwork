@@ -1,0 +1,13 @@
+# CMake build files
+cmake-build-*/
+
+# CLion project files
+.idea/
+
+# Other common files to ignore
+*.DS_Store
+*.suo
+*.user
+*.aps
+*.ncb
+*.swp

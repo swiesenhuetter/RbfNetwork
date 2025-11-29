@@ -1,0 +1,49 @@
+#ifndef RBFNETWORK_RBF_UNIT_H
+#define RBFNETWORK_RBF_UNIT_H
+
+
+#include <vector>
+#include <list>
+#include <map>
+#include <memory>
+
+// Represents a single RBF unit (a node in the graph)
+struct RBFNode {
+    std::vector<double> center; // Position in the input space
+    double accumulated_error = 0.0;
+
+    // Edges to neighbors. The key is a pointer to the neighbor node,
+    // and the value is the "age" of the connection.
+    // Using pointers is efficient and stable with std::list.
+    std::map<RBFNode*, int> neighbors;
+
+    // Constructor to initialize the center vector
+    RBFNode(const std::vector<double>& input) : center(input) {}
+};
+
+// Main class for the Growing Neural Gas network
+class GrowingNeuralGas {
+public:
+    // Method to process a new input vector
+    void train(const std::vector<double>& input);
+
+    // A public getter to allow tests to inspect the number of nodes.
+    [[nodiscard]] std::size_t getNodeCount() const {
+        return nodes.size();
+    }
+
+
+private:
+    // Using std::list because pointers to nodes remain valid
+    // even when other nodes are added or removed.
+    std::list<RBFNode> nodes;
+
+    // Algorithm parameters
+    double learning_rate_bmu = 0.2;
+    double learning_rate_neighbor = 0.006;
+    int max_edge_age = 88;
+    int add_node_interval = 100;
+    // ... other parameters
+};
+
+#endif //RBFNETWORK_RBF_UNIT_H
