@@ -11,7 +11,10 @@ add_subdirectory(lib/catch)
 
 # --- Main Executable ---
 add_executable(RbfNetwork main.cpp src/rbf_unit.cpp)
-target_include_directories(RbfNetwork PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(RbfNetwork PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/lib
+)
 
 
 # --- Tests ---
@@ -20,8 +23,11 @@ enable_testing()
 # Create the 'tests' executable
 add_executable(tests tests/test.cpp src/rbf_unit.cpp)
 
-# 1. Add the 'include' directory for your own project's headers.
-target_include_directories(tests PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+# 1. Add the include directories for your own project's headers and libraries.
+target_include_directories(tests PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/lib
+)
 
 # 2. Link the 'tests' executable against the 'catch2' library.
 #    This automatically handles include paths for Catch2 as well.

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GNG Network Visualization</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; margin: 2em; }
+        canvas { border: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+    <h1>Growing Neural Gas Network</h1>
+    <canvas id="networkCanvas" width="800" height="800"></canvas>
+
+    <script>
+        const canvas = document.getElementById('networkCanvas');
+        const ctx = canvas.getContext('2d');
+        const canvasSize = 800;
+
+        // --- Main function to draw the network ---
+        async function drawNetwork() {
+            try {
+                // NOTE: This assumes 'network.json' is in the same directory as this HTML file.
+                // You may need to copy 'network.json' from your cmake-build-debug directory
+                // to the root of your project, next to this file.
+                const response = await fetch('network.json');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+
+                // Clear the canvas
+                ctx.clearRect(0, 0, canvasSize, canvasSize);
+
+                // 1. Draw Edges
+                ctx.strokeStyle = '#888';
+                ctx.lineWidth = 1;
+                data.edges.forEach(edge => {
+                    const sourceNode = data.nodes.find(n => n.id === edge.source);
+                    const targetNode = data.nodes.find(n => n.id === edge.target);
+
+                    if (sourceNode && targetNode) {
+                        ctx.beginPath();
+                        // Scale coordinates from (0.0 - 1.0) to canvas size
+                        ctx.moveTo(sourceNode.center[0] * canvasSize, sourceNode.center[1] * canvasSize);
+                        ctx.lineTo(targetNode.center[0] * canvasSize, targetNode.center[1] * canvasSize);
+                        ctx.stroke();
+                    }
+                });
+
+                // 2. Draw Nodes
+                ctx.fillStyle = '#d9534f'; // A nice red color
+                data.nodes.forEach(node => {
+                    ctx.beginPath();
+                    // Scale coordinates and draw a circle
+                    ctx.arc(node.center[0] * canvasSize, node.center[1] * canvasSize, 4, 0, 2 * Math.PI);
+                    ctx.fill();
+                });
+
+                console.log(`Successfully rendered ${data.nodes.length} nodes and ${data.edges.length} edges.`);
+
+            } catch (error) {
+                console.error('Could not load or render network:', error);
+                ctx.font = '16px sans-serif';
+                ctx.fillStyle = 'red';
+                ctx.fillText('Error: Could not load network.json. See console for details.', 10, 50);
+            }
+        }
+
+        drawNetwork();
+    </script>
+</body>
+</html>

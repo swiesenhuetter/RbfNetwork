@@ -4,6 +4,10 @@
 #include <limits>
 #include <iterator>
 #include <algorithm>
+#include <fstream>
+#include "nlohmann/json.hpp"
+
+using json = nlohmann::json;
 
 // Helper function to calculate Euclidean distance
 double euclidean_distance(const std::vector<double>& a, const std::vector<double>& b) {
@@ -144,4 +148,45 @@ void GrowingNeuralGas::train(const std::vector<double>& input) {
     for(auto& node : nodes){
         node.accumulated_error *= (1.0 - error_decay_rate);
     }
+}
+
+void GrowingNeuralGas::export_to_json(const std::string& filename) const {
+    json j;
+    j["nodes"] = json::array();
+    j["edges"] = json::array();
+
+    // Create a map from node pointer to an integer ID for serialization
+    std::map<const RBFNode*, int> node_to_id;
+    int current_id = 0;
+    for (const auto& node : nodes) {
+        node_to_id[&node] = current_id;
+        j["nodes"].push_back({
+            {"id", current_id},
+            {"center", node.center}
+        });
+        current_id++;
+    }
+
+    // Iterate through nodes again to create edges
+    // This avoids duplicate edges in the output
+    for (const auto& node : nodes) {
+        int source_id = node_to_id.at(&node);
+        for (const auto& pair : node.neighbors) {
+            const RBFNode* neighbor = pair.first;
+            int target_id = node_to_id.at(neighbor);
+
+            // To prevent duplicate edges (e.g., 0->1 and 1->0), we only
+            // add an edge if the source ID is less than the target ID.
+            if (source_id < target_id) {
+                j["edges"].push_back({
+                    {"source", source_id},
+                    {"target", target_id}
+                });
+            }
+        }
+    }
+
+    // Write to file
+    std::ofstream o(filename);
+    o << std::setw(4) << j << std::endl;
 }

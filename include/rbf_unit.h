@@ -6,6 +6,8 @@
 #include <list>
 #include <map>
 #include <memory>
+#include <string>
+#include "nlohmann/json.hpp"
 
 // Represents a single RBF unit (a node in the graph)
 // Bernd Fritzke algorithm: fast learning with RBF networks
@@ -34,6 +36,9 @@ public:
     [[nodiscard]] std::size_t getNodeCount() const {
         return nodes.size();
     }
+
+    // Export the network state to a JSON file
+    void export_to_json(const std::string& filename) const;
 
 
 private:
