@@ -1,5 +1,3 @@
-// This tells Catch2 to provide a main() function
-#define CATCH_CONFIG_MAIN
 #include "catch_amalgamated.hpp"
 
 // Your project's headers

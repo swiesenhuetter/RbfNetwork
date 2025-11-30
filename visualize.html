@@ -2,30 +2,35 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>GNG Network Visualization</title>
+    <title>GNG Network Live Visualization</title>
     <style>
         body { font-family: sans-serif; text-align: center; margin: 2em; }
         canvas { border: 1px solid #ccc; }
+        button { padding: 10px 20px; font-size: 16px; margin-top: 10px; }
     </style>
 </head>
 <body>
-    <h1>Growing Neural Gas Network</h1>
+    <h1>Growing Neural Gas Network (Live)</h1>
     <canvas id="networkCanvas" width="800" height="800"></canvas>
+    <br>
+    <button id="pauseButton">Pause</button>
 
     <script>
         const canvas = document.getElementById('networkCanvas');
         const ctx = canvas.getContext('2d');
         const canvasSize = 800;
+        let animationInterval = null;
 
         // --- Main function to draw the network ---
         async function drawNetwork() {
             try {
-                // NOTE: This assumes 'network.json' is in the same directory as this HTML file.
-                // You may need to copy 'network.json' from your cmake-build-debug directory
-                // to the root of your project, next to this file.
-                const response = await fetch('network.json');
+                // Use a cache-busting query parameter to ensure we always get the latest file
+                const response = await fetch(`network.json?t=${new Date().getTime()}`);
                 if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
+                    // Don't throw an error, just skip this frame.
+                    // This can happen if the C++ program is writing to the file at the exact moment we read it.
+                    console.warn(`Could not fetch network.json: ${response.status}`);
+                    return;
                 }
                 const data = await response.json();
 
@@ -41,7 +46,6 @@
 
                     if (sourceNode && targetNode) {
                         ctx.beginPath();
-                        // Scale coordinates from (0.0 - 1.0) to canvas size
                         ctx.moveTo(sourceNode.center[0] * canvasSize, sourceNode.center[1] * canvasSize);
                         ctx.lineTo(targetNode.center[0] * canvasSize, targetNode.center[1] * canvasSize);
                         ctx.stroke();
@@ -49,25 +53,50 @@
                 });
 
                 // 2. Draw Nodes
-                ctx.fillStyle = '#d9534f'; // A nice red color
+                ctx.fillStyle = '#d9534f';
                 data.nodes.forEach(node => {
                     ctx.beginPath();
-                    // Scale coordinates and draw a circle
                     ctx.arc(node.center[0] * canvasSize, node.center[1] * canvasSize, 4, 0, 2 * Math.PI);
                     ctx.fill();
                 });
 
-                console.log(`Successfully rendered ${data.nodes.length} nodes and ${data.edges.length} edges.`);
-
             } catch (error) {
-                console.error('Could not load or render network:', error);
-                ctx.font = '16px sans-serif';
-                ctx.fillStyle = 'red';
-                ctx.fillText('Error: Could not load network.json. See console for details.', 10, 50);
+                // This might happen on the very first frame if the file doesn't exist yet
+                console.error('Could not render network:', error);
             }
         }
 
-        drawNetwork();
+        // --- Control Logic ---
+        const pauseButton = document.getElementById('pauseButton');
+
+        function startAnimation() {
+            if (!animationInterval) {
+                // Run every 100ms (10 frames per second)
+                animationInterval = setInterval(drawNetwork, 100);
+                pauseButton.textContent = 'Pause';
+                console.log('Live visualization started.');
+            }
+        }
+
+        function stopAnimation() {
+            if (animationInterval) {
+                clearInterval(animationInterval);
+                animationInterval = null;
+                pauseButton.textContent = 'Resume';
+                console.log('Live visualization paused.');
+            }
+        }
+
+        pauseButton.addEventListener('click', () => {
+            if (animationInterval) {
+                stopAnimation();
+            } else {
+                startAnimation();
+            }
+        });
+
+        // Start the animation automatically on page load
+        startAnimation();
     </script>
 </body>
 </html>

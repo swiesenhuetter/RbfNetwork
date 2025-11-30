@@ -7,7 +7,6 @@
 #include <map>
 #include <memory>
 #include <string>
-#include "nlohmann/json.hpp"
 
 // Represents a single RBF unit (a node in the graph)
 // Bernd Fritzke algorithm: fast learning with RBF networks
@@ -48,7 +47,7 @@ private:
     unsigned long training_iterations = 0;
 
     // Algorithm parameters
-    double learning_rate_bmu = 0.2;
+    double learning_rate_bmu = 0.1;
     double learning_rate_neighbor = 0.006;
     int max_edge_age = 88;
     int add_node_interval = 100;

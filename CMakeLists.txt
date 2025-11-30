@@ -20,8 +20,9 @@ target_include_directories(RbfNetwork PUBLIC
 # --- Tests ---
 enable_testing()
 
-# Create the 'tests' executable
-add_executable(tests tests/test.cpp src/rbf_unit.cpp)
+# Create the 'tests' executable by combining the test runner main file
+# with all other test files.
+add_executable(tests tests/test_main.cpp tests/test.cpp src/rbf_unit.cpp)
 
 # 1. Add the include directories for your own project's headers and libraries.
 target_include_directories(tests PUBLIC
