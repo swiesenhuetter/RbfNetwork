@@ -10,7 +10,7 @@ add_subdirectory(lib/catch)
 
 
 # --- Main Executable ---
-add_executable(RbfNetwork main.cpp)
+add_executable(RbfNetwork main.cpp src/rbf_unit.cpp)
 target_include_directories(RbfNetwork PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 
@@ -18,7 +18,7 @@ target_include_directories(RbfNetwork PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
 enable_testing()
 
 # Create the 'tests' executable
-add_executable(tests tests/test.cpp)
+add_executable(tests tests/test.cpp src/rbf_unit.cpp)
 
 # 1. Add the 'include' directory for your own project's headers.
 target_include_directories(tests PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

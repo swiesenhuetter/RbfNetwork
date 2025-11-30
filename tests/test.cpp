@@ -13,3 +13,22 @@ TEST_CASE("RBF Unit Test", "[rbf]") {
     REQUIRE(rbf.center[1] == Catch::Approx(0.1));
 
 }
+
+TEST_CASE("GrowingNeuralGas Initial Node Creation", "[gng]") {
+    GrowingNeuralGas gng;
+
+    // Initially, there should be no nodes
+    REQUIRE(gng.getNodeCount() == 0);
+
+    // First call to train should create the first node
+    gng.train({1.0, 2.0});
+    REQUIRE(gng.getNodeCount() == 1);
+
+    // Second call to train should create the second node
+    gng.train({3.0, 4.0});
+    REQUIRE(gng.getNodeCount() == 2);
+
+    // Third call should not create a new node immediately
+    gng.train({5.0, 6.0});
+    REQUIRE(gng.getNodeCount() == 2);
+}

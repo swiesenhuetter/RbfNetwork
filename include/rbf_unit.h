@@ -40,12 +40,15 @@ private:
     // Using std::list because pointers to nodes remain valid
     // even when other nodes are added or removed.
     std::list<RBFNode> nodes;
+    unsigned long training_iterations = 0;
 
     // Algorithm parameters
     double learning_rate_bmu = 0.2;
     double learning_rate_neighbor = 0.006;
     int max_edge_age = 88;
     int add_node_interval = 100;
+    double alpha = 0.5; // Error reduction factor for new node's neighbors
+    double error_decay_rate = 0.0005;
     // ... other parameters
 };
 
